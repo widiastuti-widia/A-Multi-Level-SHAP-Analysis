@@ -1,60 +1,94 @@
-# Experiment Log 
+# Experiment Log
 
-This file is the master index for the experiment documentation in the INASS research repository. Each detailed log documents the purpose, configuration, artifacts, results, and limitations of one experiment stage.
+This file is the master index for the experiment documentation in this repository. Each detailed experiment log is stored inside its corresponding artifact directory and documents the purpose, configuration, available artifacts, results, and limitations of that stage.
 
-## Experiment sequence
+## Experiment Sequence
 
 | ID | Experiment | Main artifact directory | Detailed log |
 |---|---|---|---|
-| EXP-01 | Model Development & Selection | `output/` | [Open EXP-01 log](experiments/EXP-01_Model_Development/EXPERIMENT_LOG.md) |
-| EXP-02 | Independent Test Validation | `FINAL_MODEL_TEST_VALIDATION/FINAL_MODEL_TEST_VALIDATION/` | [Open EXP-02 log](experiments/EXP-02_Test_Validation/EXPERIMENT_LOG.md) |
-| EXP-03 | Global, Local & Regional SHAP | `EXP_SHAP_LIGHTGBM_33/` | [Open EXP-03 log](experiments/EXP-03_Global_Local_SHAP/EXPERIMENT_LOG.md) |
-| EXP-04 | Leakage-Aware Regional SHAP | `EXP4B_LeakageAware_Regional_SHAP/` | [Open EXP-04 log](experiments/EXP-04_Regional_SHAP/EXPERIMENT_LOG.md) |
-| EXP-05 | Bootstrap CI & Rank Correlation | `EXP4C_Bootstrap_CI_RankCorrelation/` | [Open EXP-05 log](experiments/EXP-05_Bootstrap_Rank_Correlation/EXPERIMENT_LOG.md) |
+| EXP-01 | Model Development and Selection | `output/` | [Open EXP-01 log](output/EXPERIMENT_LOG.md) |
+| EXP-02 | Independent Test Validation | `FINAL_MODEL_TEST_VALIDATION/` | [Open EXP-02 log](FINAL_MODEL_TEST_VALIDATION/EXPERIMENT_LOG.md) |
+| EXP-03 | Global, Local, and Regional SHAP Analysis | `EXP_SHAP_LIGHTGBM_33/` | [Open EXP-03 log](EXP_SHAP_LIGHTGBM_33/EXPERIMENT_LOG.md) |
+| EXP-04 | Leakage-Aware Regional SHAP Analysis | `EXP4B_LeakageAware_Regional_SHAP/` | [Open EXP-04 log](EXP4B_LeakageAware_Regional_SHAP/EXPERIMENT_LOG.md) |
+| EXP-05 | Bootstrap Confidence Intervals and Rank Correlation | `EXP4C_Bootstrap_CI_RankCorrelation/` | [Open EXP-05 log](EXP4C_Bootstrap_CI_RankCorrelation/EXPERIMENT_LOG.md) |
 
-## Research workflow at a glance
+## Research Workflow at a Glance
 
-1. **Model development:** compare five machine-learning classifiers using leakage-aware stratified 5-fold cross-validation and OOF threshold selection.
-2. **Independent test validation:** evaluate the selected LightGBM model on the held-out test set at threshold 0.20.
-3. **SHAP interpretation:** examine global importance, selected local explanations (TP/TN/FP/FN), and regional summaries.
-4. **Regional comparison:** analyze feature-importance rankings and their consistency across 36 provinces.
-5. **Uncertainty and rank correlation:** estimate within-province bootstrap confidence intervals and compare provincial rankings using Spearman correlation.
+1. **EXP-01 — Model development:** compare five classifiers using leakage-aware preprocessing and stratified 5-fold cross-validation; select a classification threshold from OOF predictions under a minimum-recall constraint.
+2. **EXP-02 — Independent test validation:** evaluate the selected LightGBM model on the held-out test partition at threshold `0.20`.
+3. **EXP-03 — SHAP interpretation:** examine global feature importance, selected local explanations for TP/TN/FP/FN cases, and regional summaries.
+4. **EXP-04 — Regional comparison:** examine province-level SHAP contributions, feature rankings, and ranking consistency across 36 provinces.
+5. **EXP-05 — Uncertainty and rank correlation:** estimate within-province bootstrap confidence intervals and compare provincial feature rankings using Spearman rank correlation.
 
-## Selected model snapshot
+## Selected Model Snapshot
 
 The saved configuration in `output/Experiment_Configuration.json` records:
 
 | Parameter | Value |
 |---|---|
 | Model | LightGBM |
-| Threshold | 0.20 |
-| Selected model features | 33 |
+| Threshold | `0.20` |
+| Selected model features | `33` |
 | Cross-validation | Stratified 5-Fold |
-| Minimum recall constraint | 0.75 |
-| Random state | 42 |
+| Minimum recall constraint | `0.75` |
+| Random state | `42` |
 
-The independent-test validation artifact reports recall 0.770376, ROC-AUC 0.817613, PR-AUC 0.517680, and Brier score 0.121069. Full metrics and confusion matrix are documented in EXP-02.
+The independent-test validation artifact reports:
 
-## Important scope distinction
+| Metric | Value |
+|---|---:|
+| Accuracy | 0.724723 |
+| Precision | 0.390339 |
+| Recall / Sensitivity | 0.770376 |
+| Specificity | 0.713866 |
+| NPV | 0.928942 |
+| F1-score | 0.518142 |
+| ROC-AUC | 0.817613 |
+| PR-AUC / Average Precision | 0.517680 |
+| Brier score | 0.121069 |
 
-- EXP-03 explains the 33-feature model and includes `P101` among its SHAP feature outputs while also grouping results by province.
-- EXP-04 metadata also records 33 model features and uses `P101` as the regional column; its regional feature-ranking output includes `P101`.
-- EXP-05 explicitly treats `P101` as a province identifier only and excludes it from the 32 SHAP features.
+The validation confusion matrix is:
 
-Consequently, EXP-04 and EXP-05 do not use identical feature sets. Their rankings should not be compared as if they were calculated from the same set of predictors.
+| | Predicted non-stunting | Predicted stunting |
+|---|---:|---:|
+| Actual non-stunting | TN = 28,434 | FP = 11,397 |
+| Actual stunting | FN = 2,175 | TP = 7,297 |
 
-## Artifact availability
+See the EXP-02 detailed log for the validation configuration, output inventory, and reproducibility checks.
 
-The five experiment directories and their result files are included in the repository archive reviewed for this documentation. The raw dataset and reconstructed train/test CSVs are referenced by the workflow but are not included in that archive.
+## Important Feature-Scope Distinction
 
-Permutation-importance code is present in the notebook, but a corresponding permutation-importance result directory was not present in the reviewed repository archive. It is therefore not listed as a completed experiment stage here.
+The regional experiments do not all use an identical feature scope:
 
-## How to read these logs
+- **EXP-03:** explains the 33-feature model and includes `P101` among its SHAP feature outputs while also grouping results by province.
+- **EXP-04:** metadata records 33 model features and uses `P101` as the regional column; the regional feature-ranking output includes `P101`.
+- **EXP-05:** explicitly treats `P101` as a province identifier only and excludes it from the 32 SHAP features.
 
-Each detailed log separates:
+Therefore, EXP-04 and EXP-05 should not be compared as if their feature rankings were calculated from identical predictor sets.
+
+## Artifact Availability and Repository Layout
+
+The supplied project archive contains the following experiment directories:
+
+- `output/` — model-development outputs and the EXP-01 detailed log.
+- `FINAL_MODEL_TEST_VALIDATION/` — independent-test validation outputs and the EXP-02 detailed log.
+- `EXP_SHAP_LIGHTGBM_33/` — global, local, and regional SHAP outputs and the EXP-03 detailed log.
+- `EXP4B_LeakageAware_Regional_SHAP/` — leakage-aware regional SHAP outputs and the EXP-04 detailed log.
+- `EXP4C_Bootstrap_CI_RankCorrelation/` — bootstrap confidence-interval and rank-correlation outputs and the EXP-05 detailed log.
+
+There is no separate `experiments/` directory in the supplied archive. The detailed logs are kept alongside the artifacts they describe.
+
+The raw dataset (`Stunting_Raw_Dataset.csv`) and reconstructed training/test CSV files are referenced by the workflow but are not included in the supplied archive.
+
+Permutation-importance code is present in the notebook, but a corresponding permutation-importance result directory was not present in the supplied archive. It is therefore not listed as a completed experiment stage.
+
+## How to Read the Detailed Logs
+
+Each detailed log distinguishes:
+
 - configuration recorded in metadata or code;
-- output files actually present in the repository;
+- output files actually present in the corresponding directory;
 - numerical results read from those output files;
-- interpretation notes and limitations.
+- interpretation notes, reproducibility checks, and limitations.
 
-When reproducing an experiment, preserve the model, configuration, feature list, data split, and result files from the same run.
+When reproducing an experiment, preserve the model, configuration, selected-feature list, data split, preprocessing, and result files from the same run. Do not combine artifacts from different experiment variants without checking their metadata.

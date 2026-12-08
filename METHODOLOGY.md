@@ -1,6 +1,6 @@
 # Methodology
 
-This document describes the methodology implemented in `Ujicoba_INASS_Scenario_baru.ipynb` and the experiment artifacts included in the `A-Multi-Level-SHAP-Analysis` repository.
+This document describes the methodology implemented in `Experiment_INASS_New_Scenario.ipynb` and the experiment artifacts included in the `A-Multi-Level-SHAP-Analysis` repository.
 
 The study focuses on stunting-status classification using machine learning, model evaluation on an independent test set, and model interpretability through global, local, and regional SHAP analysis. Further analyses examine feature-ranking stability, bootstrap confidence intervals, and cross-provincial Spearman rank correlation.
 
@@ -77,7 +77,7 @@ The independent test set contains 9,472 stunting observations and 39,831 non-stu
 
 Model development uses stratified 5-fold cross-validation. Preprocessing and feature screening are performed on the training portion of each fold and then applied to that fold's validation portion to obtain out-of-fold (OOF) predictions.
 
-The screening configuration stored in `output/Experiment_Configuration.json` includes:
+The screening configuration stored in `EXP_LEAKAGE_AWARE_RESULTS/Experiment_Configuration.json` includes:
 
 | Stage | Configuration |
 |---|---:|
@@ -98,11 +98,11 @@ The procedures recorded in the code include:
 
 The screening and feature-selection results are stored in:
 
-- `output/Final_Statistical_Screening.csv`
-- `output/Final_LightGBM_Gain.csv`
-- `output/CV_Feature_Counts_By_Fold.csv`
-- `output/CV_Selected_Features_By_Fold.csv`
-- `output/Final_Selected_Features.json`
+- `EXP_LEAKAGE_AWARE_RESULTS/Final_Statistical_Screening.csv`
+- `EXP_LEAKAGE_AWARE_RESULTS/Final_LightGBM_Gain.csv`
+- `EXP_LEAKAGE_AWARE_RESULTS/CV_Feature_Counts_By_Fold.csv`
+- `EXP_LEAKAGE_AWARE_RESULTS/CV_Selected_Features_By_Fold.csv`
+- `EXP_LEAKAGE_AWARE_RESULTS/Final_Selected_Features.json`
 
 The selected-feature list stored in the main model configuration contains 33 features.
 
@@ -130,9 +130,9 @@ Cross-validation metrics are calculated for each fold and summarized using the m
 
 Available artifacts:
 
-- `output/CV_Fold_Metrics_Threshold020.csv`
-- `output/CV_Mean_SD_Threshold020.csv`
-- `output/Training_OOF_Probabilities.csv`
+- `EXP_LEAKAGE_AWARE_RESULTS/CV_Fold_Metrics_Threshold020.csv`
+- `EXP_LEAKAGE_AWARE_RESULTS/CV_Mean_SD_Threshold020.csv`
+- `EXP_LEAKAGE_AWARE_RESULTS/Training_OOF_Probabilities.csv`
 
 ### 5.3 Threshold selection
 
@@ -144,11 +144,11 @@ The main experiment configuration uses OOF probabilities to evaluate candidate c
 
 The threshold is selected using OOF predictions on the training data, rather than by optimizing results on the independent test set.
 
-The threshold-selection results are stored in `output/OOF_Threshold_Selection.csv`.
+The threshold-selection results are stored in `EXP_LEAKAGE_AWARE_RESULTS/OOF_Threshold_Selection.csv`.
 
 ### 5.4 Selected model
 
-The configuration stored in `output/Experiment_Configuration.json` records the following:
+The configuration stored in `EXP_LEAKAGE_AWARE_RESULTS/Experiment_Configuration.json` records the following:
 
 | Parameter | Value |
 |---|---|
@@ -161,9 +161,9 @@ The configuration stored in `output/Experiment_Configuration.json` records the f
 
 The corresponding model artifacts and selected-feature list are:
 
-- `output/Final_Selected_Model.pkl`
-- `output/Final_Selected_Features.json`
-- `output/Experiment_Configuration.json`
+- `EXP_LEAKAGE_AWARE_RESULTS/Final_Selected_Model.pkl`
+- `EXP_LEAKAGE_AWARE_RESULTS/Final_Selected_Features.json`
+- `EXP_LEAKAGE_AWARE_RESULTS/Experiment_Configuration.json`
 
 This configuration serves as the reference for subsequent validation and model-interpretation experiments, provided that the artifacts originate from the same run.
 
@@ -402,7 +402,7 @@ The repository experiments are organized into five documentation stages:
 
 | Experiment ID | Stage | Folder/artifact |
 |---|---|---|
-| EXP-01 | Model Development and Selection | `output/` |
+| EXP-01 | Model Development and Selection | `EXP_LEAKAGE_AWARE_RESULTS/` |
 | EXP-02 | Independent Test Validation | `FINAL_MODEL_TEST_VALIDATION/` |
 | EXP-03 | Global, Local, and Regional SHAP | `EXP_SHAP_LIGHTGBM_33/` |
 | EXP-04 | Leakage-Aware Regional SHAP | `EXP4B_LeakageAware_Regional_SHAP/` |

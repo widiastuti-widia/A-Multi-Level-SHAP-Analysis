@@ -6,7 +6,7 @@ This file is the master index for the experiment documentation in this repositor
 
 | ID | Experiment | Main artifact directory | Detailed log |
 |---|---|---|---|
-| EXP-01 | Model Development and Selection | `output/` | [Open EXP-01 log](output/EXPERIMENT_LOG.md) |
+| EXP-01 | Model Development and Selection | `EXP_LEAKAGE_AWARE_RESULTS/` | [Open EXP-01 log](EXP_LEAKAGE_AWARE_RESULTS/EXPERIMENT_LOG.md) |
 | EXP-02 | Independent Test Validation | `FINAL_MODEL_TEST_VALIDATION/` | [Open EXP-02 log](FINAL_MODEL_TEST_VALIDATION/EXPERIMENT_LOG.md) |
 | EXP-03 | Global, Local, and Regional SHAP Analysis | `EXP_SHAP_LIGHTGBM_33/` | [Open EXP-03 log](EXP_SHAP_LIGHTGBM_33/EXPERIMENT_LOG.md) |
 | EXP-04 | Leakage-Aware Regional SHAP Analysis | `EXP4B_LeakageAware_Regional_SHAP/` | [Open EXP-04 log](EXP4B_LeakageAware_Regional_SHAP/EXPERIMENT_LOG.md) |
@@ -24,7 +24,7 @@ This file is the master index for the experiment documentation in this repositor
 
 ## Selected Model Snapshot
 
-The saved configuration in `output/Experiment_Configuration.json` records:
+The saved configuration in `EXP_LEAKAGE_AWARE_RESULTS/Experiment_Configuration.json` records:
 
 | Parameter | Value |
 |---|---|
@@ -169,7 +169,7 @@ The `Grouped_Permutation_Results/` directory contains:
 
 The supplied archive contains the following experiment directories:
 
-- `output/` — model-development outputs and EXP-01 detailed log.
+- `EXP_LEAKAGE_AWARE_RESULTS/` — model-development outputs and EXP-01 detailed log.
 - `FINAL_MODEL_TEST_VALIDATION/` — independent-test validation outputs and EXP-02 detailed log.
 - `EXP_SHAP_LIGHTGBM_33/` — global, local, and regional SHAP outputs and EXP-03 detailed log.
 - `EXP4B_LeakageAware_Regional_SHAP/` — leakage-aware regional SHAP outputs and EXP-04 detailed log.

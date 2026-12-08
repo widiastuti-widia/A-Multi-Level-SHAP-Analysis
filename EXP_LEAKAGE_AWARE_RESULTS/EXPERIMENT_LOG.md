@@ -6,7 +6,7 @@ Develop and compare binary classifiers for stunting prediction, apply leakage-aw
 
 ## 2. Input and split
 
-The saved experiment configuration in `output/Experiment_Configuration.json` references:
+The saved experiment configuration in `EXP_LEAKAGE_AWARE_RESULTS/Experiment_Configuration.json` references:
 
 - Training file: `Train_Reconstructed_80.csv`
 - Test file: `Test_Reconstructed_20.csv`
@@ -53,11 +53,11 @@ The saved configuration identifies:
 | Minimum recall constraint | 0.75 |
 | Random state | 42 |
 
-The ordered feature list is stored in `output/Final_Selected_Features.json`. The model is stored in `output/Final_Selected_Model.pkl`.
+The ordered feature list is stored in `EXP_LEAKAGE_AWARE_RESULTS/Final_Selected_Features.json`. The model is stored in `EXP_LEAKAGE_AWARE_RESULTS/Final_Selected_Model.pkl`.
 
 ## 6. Cross-validation results
 
-Source: `output/CV_Mean_SD_Threshold020.csv`. Values below are fold means at threshold 0.20.
+Source: `EXP_LEAKAGE_AWARE_RESULTS/CV_Mean_SD_Threshold020.csv`. Values below are fold means at threshold 0.20.
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | Brier |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -71,7 +71,7 @@ These are cross-validation means, not independent-test metrics. LightGBM is the 
 
 ## 7. Output artifacts
 
-Files in `output/`:
+Files in `EXP_LEAKAGE_AWARE_RESULTS/`:
 
 | File | Description |
 |---|---|
@@ -98,6 +98,6 @@ Files in `output/`:
 
 ## 9. Status
 
-**Artifact status:** Saved model-development artifacts are present in the repository's `output/` directory.
+**Artifact status:** Saved model-development artifacts are present in the repository's `EXP_LEAKAGE_AWARE_RESULTS/` directory.
 
 **Interpretation:** The selected model and threshold are those recorded in the saved experiment configuration. Do not infer that LightGBM is best on every metric from the CV table.

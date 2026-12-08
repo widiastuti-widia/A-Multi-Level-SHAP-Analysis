@@ -37,7 +37,7 @@ For detailed procedures, see [METHODOLOGY.md](METHODOLOGY.md). For the experimen
 
 ## Selected Model Configuration
 
-The saved configuration in `output/Experiment_Configuration.json` records:
+The saved configuration in `EXP_LEAKAGE_AWARE_RESULTS/Experiment_Configuration.json` records:
 
 | Parameter | Value |
 |---|---|
@@ -48,7 +48,7 @@ The saved configuration in `output/Experiment_Configuration.json` records:
 | Minimum-recall constraint | `0.75` |
 | Random state | `42` |
 
-LightGBM is the model recorded in the saved configuration. It should not be interpreted as the best-performing model on every cross-validation metric; consult `output/CV_Mean_SD_Threshold020.csv` and the EXP-01 log for the model comparison.
+LightGBM is the model recorded in the saved configuration. It should not be interpreted as the best-performing model on every cross-validation metric; consult `EXP_LEAKAGE_AWARE_RESULTS/CV_Mean_SD_Threshold020.csv` and the EXP-01 log for the model comparison.
 
 ## Independent Test Validation
 
@@ -162,10 +162,10 @@ A-Multi-Level-SHAP-Analysis/
 ├── EXPERIMENT_LOG.md
 ├── LICENSE
 ├── requirements.txt
-├── Ujicoba_INASS_Scenario_baru.ipynb
+├── Experiment_INASS_New_Scenario.ipynb
 ├── SHAP_LightGBM_33_LeakageAware.py
 ├── reconstruct_baseline_and_grouped_permutation.py
-├── output/
+├── EXP_LEAKAGE_AWARE_RESULTS/
 │   ├── EXPERIMENT_LOG.md
 │   └── model-development outputs...
 ├── FINAL_MODEL_TEST_VALIDATION/
@@ -242,7 +242,7 @@ The notebook was prepared for Google Colab and can also be run in a local Jupyte
     expected by the notebook, or update the path configuration in the
     relevant cells.
 4.  Start Jupyter Notebook or JupyterLab.
-5.  Open `Ujicoba_INASS_Scenario_baru.ipynb`.
+5.  Open `Experiment_INASS_New_Scenario.ipynb`.
 6.  Run the cells in the appropriate experiment sequence.
 
 ### Standalone SHAP Script

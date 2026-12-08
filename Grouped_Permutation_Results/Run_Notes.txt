@@ -1,0 +1,8 @@
+Baseline validation passed before permutation importance.
+Model type: <class 'lightgbm.sklearn.LGBMClassifier'>
+Threshold: 0.2
+Repeats per group: 30
+Primary metric: Average Precision (AP); secondary: ROC-AUC.
+Importance = baseline score minus score after joint permutation.
+Repeat SD is permutation variability, not a population confidence interval.
+Groups may overlap; their importances are not additive. Permutation may create unrealistic feature combinations.

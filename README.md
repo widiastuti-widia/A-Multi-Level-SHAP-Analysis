@@ -2,9 +2,11 @@
 
 ## Overview
 
-This repository contains a machine-learning research workflow for individual-level stunting-status classification using the SSGI 2024 dataset. It includes data preparation, leakage-aware preprocessing and feature screening, comparison of five classifiers, out-of-fold (OOF) threshold selection, independent test validation, and model interpretation using SHAP.
+This repository contains a machine-learning research workflow for individual-level stunting-status classification using the SSGI 2024 dataset. The workflow covers data preparation, leakage-aware preprocessing and feature screening, comparison of five classifiers, out-of-fold (OOF) threshold selection, independent test validation, and model interpretation using SHAP.
 
-The interpretation experiments cover global and local SHAP explanations, province-level SHAP summaries, leakage-aware regional feature ranking, bootstrap confidence intervals, and cross-provincial Spearman rank correlation.
+The repository also includes standalone Python scripts for reproducing the leakage-aware SHAP analysis and reconstructing the independent-test baseline before running grouped permutation importance.
+
+The interpretation and feature-importance analyses include global and local SHAP explanations, province-level SHAP summaries, leakage-aware regional feature ranking, bootstrap confidence intervals, cross-provincial Spearman rank correlation, and grouped permutation importance.
 
 This repository is intended for research and experimentation. It is not a deployed prediction application or a clinical diagnostic system.
 
@@ -29,8 +31,9 @@ Stunting is treated as the positive class when calculating classification metric
 6. Perform global and local SHAP analysis for the selected LightGBM model.
 7. Examine SHAP feature contributions and feature rankings across provinces.
 8. Estimate within-province bootstrap confidence intervals and compare provincial feature rankings using Spearman rank correlation.
+9. Reconstruct and validate the independent-test baseline, then calculate single-feature and grouped permutation importance.
 
-For the detailed methodology, see [METHODOLOGY.md](METHODOLOGY.md). For the experiment sequence and links to the detailed experiment logs, see [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md).
+For detailed procedures, see [METHODOLOGY.md](METHODOLOGY.md). For the experiment sequence and links to the detailed experiment logs, see [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md).
 
 ## Selected Model Configuration
 
@@ -49,7 +52,7 @@ LightGBM is the model recorded in the saved configuration. It should not be inte
 
 ## Independent Test Validation
 
-The independent test validation artifacts are stored directly in `FINAL_MODEL_TEST_VALIDATION/`.
+The independent test validation artifacts are stored in `FINAL_MODEL_TEST_VALIDATION/`.
 
 The validation set contains 49,303 observations. The recorded results are:
 
@@ -73,7 +76,7 @@ Confusion matrix:
 | Actual non-stunting | 28,434 | 11,397 |
 | Actual stunting | 2,175 | 7,297 |
 
-The recorded recall is above the configured minimum-recall constraint of `0.75`. The validation folder also contains prediction-level results, a confusion-matrix CSV, and ROC, precision-recall, and calibration plots. See [EXP-02 — Independent Test Validation](FINAL_MODEL_TEST_VALIDATION/EXPERIMENT_LOG.md) for the validation details and reproducibility checks.
+The recorded recall is above the configured minimum-recall constraint of `0.75`. The validation folder contains prediction-level results, a confusion-matrix CSV, and ROC, precision-recall, and calibration plots. See [EXP-02 — Independent Test Validation](FINAL_MODEL_TEST_VALIDATION/EXPERIMENT_LOG.md).
 
 ## SHAP and Regional Experiments
 
@@ -82,6 +85,8 @@ The recorded recall is above the configured minimum-recall constraint of `0.75`.
 The `EXP_SHAP_LIGHTGBM_33/` folder contains global feature-importance results, SHAP summary and bar plots, local waterfall plots for TP, TN, FP, and FN examples, SHAP values for independent-test observations, and regional summaries.
 
 The audit records a 33-feature LightGBM model with threshold `0.20`. In this experiment, `P101` appears among the model's SHAP feature outputs and is also used to group results by province.
+
+A standalone script, `SHAP_LightGBM_33_LeakageAware.py`, is included at the repository root. It reconstructs preprocessing from training data only, checks the selected feature list and potential leakage variables, and produces SHAP outputs for the independent test set. Its input and output paths are configured in the script.
 
 See [EXP-03 experiment log](EXP_SHAP_LIGHTGBM_33/EXPERIMENT_LOG.md).
 
@@ -95,7 +100,7 @@ See [EXP-04 experiment log](EXP4B_LeakageAware_Regional_SHAP/EXPERIMENT_LOG.md).
 
 ### EXP-05 — Bootstrap Confidence Intervals and Rank Correlation
 
-The `EXP4C_Bootstrap_CI_RankCorrelation/` folder contains bootstrap confidence intervals for SHAP importance and feature ranks, rank summaries, pairwise Spearman correlations, correlation matrices, a results workbook, and four figures.
+The `EXP4C_Bootstrap_CI_RankCorrelation/` folder contains bootstrap confidence intervals for SHAP importance and feature ranks, rank summaries, pairwise Spearman correlations, correlation matrices, a results workbook, and figures.
 
 The metadata records 32 SHAP features across 36 provinces, 1,000 bootstrap iterations, and a 95% confidence level. In this experiment, `P101` is used only as the province identifier and is excluded from the 32 SHAP features.
 
@@ -111,9 +116,44 @@ The feature scope differs across the regional experiments:
 
 Therefore, EXP-04 and EXP-05 do not use identical feature sets. Their feature rankings should not be compared as though they were calculated from the same predictors.
 
+## EXP-06 — Grouped Permutation Importance
+
+The root-level script `reconstruct_baseline_and_grouped_permutation.py` reconstructs the training-only preprocessing, loads the saved LightGBM model and configuration, and recalculates the independent-test baseline before running permutation importance.
+
+The script contains a validation gate: if the reconstructed baseline does not match the stored reference metrics within the configured tolerance (or if the confusion-matrix counts differ), it stops before permutation importance is executed.
+
+The included `Grouped_Permutation_Results/` directory contains the run outputs. The recorded run uses:
+
+| Parameter | Value |
+|---|---|
+| Model | LightGBM (`LGBMClassifier`) |
+| Threshold | `0.20` |
+| Test observations | 49,303 |
+| Repeats per feature/group | 30 |
+| Random state | `42` |
+| Primary metric | Average Precision (AP) |
+| Secondary metric | ROC-AUC |
+| Number of evaluated feature/group rows | 38 |
+
+Importance is calculated as the baseline metric minus the metric after permutation. Single features are evaluated individually, and five predefined feature groups are jointly permuted using the same row permutation.
+
+The top AP mean-drop results in `Grouped_Permutation_Importance.csv` include:
+
+| Feature/group | AP mean drop | ROC-AUC mean drop |
+|---|---:|---:|
+| `P1509` | 0.261384 | 0.209583 |
+| Child weight + MR booster | 0.255672 | 0.203861 |
+| Child weight + Deworming medicine | 0.255434 | 0.205893 |
+| Child weight + DPT-HB-Hib booster | 0.254214 | 0.205543 |
+| DPT-HB-Hib booster + MR booster | 0.078251 | 0.046130 |
+
+These values are permutation-based performance drops, not causal effects. The predefined groups overlap, so their importance values are not additive. The repeat standard deviation measures variability across permutation repeats; it is not a population-level confidence interval.
+
+See [EXP-06 experiment log](Grouped_Permutation_Results/EXPERIMENT_LOG.md) for the configuration, validation gate, output inventory, and interpretation notes.
+
 ## Repository Structure
 
-The following tree reflects the files and folders present in the supplied project archive:
+The following tree reflects the supplied project archive, with `.git` internals omitted:
 
 ```text
 A-Multi-Level-SHAP-Analysis/
@@ -123,64 +163,48 @@ A-Multi-Level-SHAP-Analysis/
 ├── LICENSE
 ├── requirements.txt
 ├── Ujicoba_INASS_Scenario_baru.ipynb
+├── SHAP_LightGBM_33_LeakageAware.py
+├── reconstruct_baseline_and_grouped_permutation.py
 ├── output/
 │   ├── EXPERIMENT_LOG.md
-│   ├── CV_Feature_Counts_By_Fold.csv
-│   ├── CV_Fold_Metrics_Threshold020.csv
-│   ├── CV_Mean_SD_Threshold020.csv
-│   ├── CV_Selected_Features_By_Fold.csv
-│   ├── Experiment_Configuration.json
-│   ├── Final_LightGBM_Gain.csv
-│   ├── Final_Selected_Features.json
-│   ├── Final_Selected_Model.pkl
-│   ├── Final_Statistical_Screening.csv
-│   ├── Independent_Test_Metrics.csv
-│   ├── Independent_Test_Predictions.csv
-│   ├── OOF_Threshold_Selection.csv
-│   └── Training_OOF_Probabilities.csv
+│   └── model-development outputs...
 ├── FINAL_MODEL_TEST_VALIDATION/
 │   ├── EXPERIMENT_LOG.md
-│   ├── Independent_Test_Calibration_Curve.png
-│   ├── Independent_Test_Confusion_Matrix.csv
-│   ├── Independent_Test_PR_Curve.png
-│   ├── Independent_Test_ROC_Curve.png
-│   ├── Independent_Test_Validation_Metrics.csv
-│   ├── Independent_Test_Validation_Predictions.csv
-│   └── Validation_Run_Notes.txt
+│   └── independent-test validation outputs...
 ├── EXP_SHAP_LIGHTGBM_33/
 │   ├── EXPERIMENT_LOG.md
-│   ├── Global_SHAP_Bar.png
-│   ├── Global_SHAP_Importance.csv
-│   ├── Global_SHAP_Summary.png
-│   ├── Local_SHAP_Waterfall_*.png
-│   ├── Local_TP_TN_FP_FN_Contributions.csv
-│   ├── Regional_*.csv
-│   ├── Regional_SHAP_Heatmap.png
-│   ├── SHAP_Analysis_Audit.json
-│   ├── SHAP_Values_Independent_Test.csv
-│   └── SHAP_Values_Independent_Test.npy
+│   └── global, local, and regional SHAP outputs...
 ├── EXP4B_LeakageAware_Regional_SHAP/
 │   ├── EXPERIMENT_LOG.md
-│   ├── EXP4B_Run_Metadata.csv
-│   └── Regional_SHAP_*.csv / *.xlsx
-└── EXP4C_Bootstrap_CI_RankCorrelation/
+│   └── leakage-aware regional SHAP outputs...
+├── EXP4C_Bootstrap_CI_RankCorrelation/
+│   ├── EXPERIMENT_LOG.md
+│   └── bootstrap and rank-correlation outputs...
+└── Grouped_Permutation_Results/
     ├── EXPERIMENT_LOG.md
-    ├── EXP4C_*.csv
-    ├── EXP4C_Bootstrap_CI_RankCorrelation_Results.xlsx
-    └── Figure*.png
+    ├── Grouped_Permutation_Importance.csv
+    ├── Grouped_Permutation_Importance1.csv
+    ├── Grouped_Permutation_Importance1.xlsx
+    ├── Reconstructed_Baseline_Metrics.csv
+    ├── Reconstructed_Test_Predictions.csv
+    └── Run_Notes.txt
 ```
 
-**Note:** The detailed experiment logs are stored inside their corresponding artifact folders. There is no separate `experiments/` directory in the supplied project archive. The root-level `EXPERIMENT_LOG.md` is the master index, while `output/EXPERIMENT_LOG.md` documents EXP-01.
+The detailed logs are stored alongside their corresponding experiment artifacts. The root-level `EXPERIMENT_LOG.md` is the master index.
 
 ## Input Data and Model Artifacts
 
-The notebook's initial data-preparation workflow expects:
+The scripts and notebook expect the reconstructed training and test datasets and saved model artifacts, including:
 
-- `Stunting_Raw_Dataset.csv`
+- `Train_Reconstructed_80.csv`
+- `Test_Reconstructed_20.csv`
+- `Final_Selected_Model.pkl`
+- `Final_Selected_Features.json`
+- `Experiment_Configuration.json`
 
-The raw dataset and reconstructed train/test CSV files are not included in the supplied project archive. They must be provided separately, subject to applicable data-access, privacy, and research-ethics requirements.
+The notebook's initial data-preparation workflow also expects `Stunting_Raw_Dataset.csv`.
 
-Later validation and interpretation steps also depend on matching reconstructed training/test files and saved model artifacts. Use files from the same experiment run; do not mix artifacts from different configurations.
+These data files are not included in the supplied repository archive. They must be provided separately, subject to applicable data-access, privacy, and research-ethics requirements. Use data and model artifacts from the same experiment run; do not mix files from different configurations.
 
 ## Requirements
 
@@ -221,26 +245,35 @@ The notebook was prepared for Google Colab and can also be run in a local Jupyte
 5.  Open `Ujicoba_INASS_Scenario_baru.ipynb`.
 6.  Run the cells in the appropriate experiment sequence.
 
+### Standalone SHAP Script
+
+`SHAP_LightGBM_33_LeakageAware.py` expects the reconstructed train/test files and a folder named `EXP_LEAKAGE_AWARE_RESULTS/` containing the selected model, feature list, and experiment configuration. Update the paths at the top of the script if your local directory layout differs.
+
+### Grouped Permutation Script
+
+`reconstruct_baseline_and_grouped_permutation.py` currently uses `/content` as its base directory. Place the reconstructed train/test files and model artifacts in that location, or edit `BASE_DIR` and the associated paths before running it.
+
+The script validates the reconstructed independent-test baseline before it runs grouped permutation importance. Do not remove or bypass this validation gate when reproducing the experiment.
+
 ## Reproducibility Notes
 
-- Keep the model, selected-feature list, configuration, train/test split, and prediction files from the same run together.
+- Keep the model, selected-feature list, configuration, train/test split, preprocessing, and result files from the same run together.
 - Do not use the independent test set for feature selection, model selection, or threshold optimization.
 - Fit preprocessing and feature screening using training data only.
-- Record the model, threshold, feature scope, and data split used for each experiment.
+- Record the model, threshold, feature scope, data split, and random seed for each experiment.
 - Do not combine results from different experiment variants without checking their metadata and logs.
-- Use `output/Experiment_Configuration.json` as the configuration reference for the main saved model artifact.
 - Preserve the distinction between the 33-feature scope in EXP-03/EXP-04 and the 32 SHAP features in EXP-05.
-- SHAP values describe contributions to model outputs; they do not establish causal relationships.
-- Bootstrap confidence intervals describe uncertainty under the specified resampling procedure; they are not clinical uncertainty intervals.
-- Permutation-importance code is present in the notebook, but no corresponding result directory was present in the supplied project archive.
+- Grouped permutation importance measures changes in predictive performance after feature shuffling; it does not establish causal relationships.
+- Overlapping feature groups are not additive, and permutation may create unrealistic feature combinations.
+- The standard deviation across permutation repeats is not a population confidence interval.
 
 ## Data, Privacy, and Limitations
 
 This repository documents an experimental machine-learning workflow. Its outputs describe model performance and model behavior for the data and configurations used in the experiments. They should not be interpreted as causal evidence, clinical diagnoses, or a substitute for assessment by qualified healthcare professionals.
 
-The raw dataset and reconstructed train/test files are not distributed in the supplied archive. Reproducing the complete workflow therefore requires access to the corresponding input data and matching experiment artifacts.
+The raw dataset and reconstructed train/test files are not distributed in the supplied archive. Reproducing the complete workflow therefore requires access to the corresponding input data and matching model artifacts.
 
-The validation run notes also identify a preprocessing-equivalence check: confirm that the reconstructed validation preprocessing matches the original model-training implementation before claiming exact reproducibility.
+The validation run notes identify a preprocessing-equivalence check: confirm that reconstructed preprocessing matches the original model-training implementation before claiming exact reproducibility.
 
 ## Citation
 

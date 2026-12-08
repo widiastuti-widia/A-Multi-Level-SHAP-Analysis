@@ -1,0 +1,2 @@
+Model_File,Training_File,Test_File,Configuration_File,Feature_List_File,Model_Class,Number_Training_Rows,Number_Test_Rows,Number_Features,Number_Regions,Threshold,Target_Column,Region_Column,Preprocessing
+Final_Selected_Model.pkl,Train_Reconstructed_80.csv,Test_Reconstructed_20.csv,Experiment_Configuration.json,Final_Selected_Features.json,LGBMClassifier,197208,49303,33,36,0.2,Status,P101,Numeric median imputation; categorical most-frequent imputation and OrdinalEncoder fitted on training only

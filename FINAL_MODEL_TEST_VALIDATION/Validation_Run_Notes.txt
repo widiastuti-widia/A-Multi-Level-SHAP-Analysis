@@ -1,0 +1,12 @@
+Independent-test validation completed.
+Selected model: LightGBM
+Threshold: 0.200000
+Training observations: 197208
+Independent test observations: 49303
+Selected features: 33
+Numeric features: 4
+Categorical features: 29
+Encoded features used: 33
+Imputers and encoder fitted on training data only.
+Independent test used for final evaluation only.
+Verify that reconstructed preprocessing exactly matches the original model-training implementation.

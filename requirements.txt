@@ -1,0 +1,21 @@
+# Dependencies used by the INASS notebook
+# Install with: pip install -r requirements.txt
+
+# Data processing and statistics
+numpy
+pandas
+scipy
+
+# Machine learning
+scikit-learn
+xgboost
+lightgbm
+catboost
+
+# Model interpretation and visualization
+shap
+matplotlib
+
+# Model persistence and Excel export
+joblib
+openpyxl

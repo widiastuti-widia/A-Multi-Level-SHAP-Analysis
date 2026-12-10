@@ -12,6 +12,8 @@ This file is the master index for the experiment documentation in this repositor
 | EXP-04 | Leakage-Aware Regional SHAP Analysis | `EXP4B_LeakageAware_Regional_SHAP/` | [Open EXP-04 log](EXP4B_LeakageAware_Regional_SHAP/EXPERIMENT_LOG.md) |
 | EXP-05 | Bootstrap Confidence Intervals and Rank Correlation | `EXP4C_Bootstrap_CI_RankCorrelation/` | [Open EXP-05 log](EXP4C_Bootstrap_CI_RankCorrelation/EXPERIMENT_LOG.md) |
 | EXP-06 | Baseline Reconstruction and Grouped Permutation Importance | `Grouped_Permutation_Results/` | [Open EXP-06 log](Grouped_Permutation_Results/EXPERIMENT_LOG.md) |
+| EXP-07 | Model Development Without P1509 — OOF Threshold Selection | `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/` | [Open EXP-07 log](EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/EXPERIMENT_LOG.md) |
+| EXP-08 | Model Development Without P1509 — Fixed Threshold 0.20 | `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/` | [Open EXP-08 log](EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/EXPERIMENT_LOG.md) |
 
 ## Research Workflow at a Glance
 
@@ -21,6 +23,8 @@ This file is the master index for the experiment documentation in this repositor
 4. **EXP-04 — Regional comparison:** examine province-level SHAP contributions, feature rankings, and ranking consistency across 36 provinces.
 5. **EXP-05 — Uncertainty and rank correlation:** estimate within-province bootstrap confidence intervals and compare provincial feature rankings using Spearman rank correlation.
 6. **EXP-06 — Permutation analysis:** reconstruct the independent-test baseline, verify it against stored reference metrics, and calculate single-feature and grouped permutation importance.
+7. **EXP-07 — P1509-excluded model scenario:** compare models using five-fold OOF results and select a threshold subject to minimum recall; XGBoost is selected at `0.16`.
+8. **EXP-08 — P1509-excluded fixed-threshold scenario:** compare models at fixed threshold `0.20` without threshold optimization or a minimum-recall constraint; XGBoost is selected.
 
 ## Selected Model Snapshot
 
@@ -165,6 +169,23 @@ The `Grouped_Permutation_Results/` directory contains:
 - The result is conditional on the saved model, threshold, selected features, preprocessing reconstruction, and independent test split.
 - The script's baseline validation gate should be retained for reproducibility. Do not bypass it to force the permutation stage to run.
 
+## EXP-07 and EXP-08 — Alternative Scenarios Without P1509
+
+Both experiments exclude `P1509` and record 44 selected features. They are separate scenario runs rather than sequential steps.
+
+| Item | EXP-07 | EXP-08 |
+|---|---|---|
+| Result folder | `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/` | `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/` |
+| Selected model | XGBoost | XGBoost |
+| Threshold policy | OOF threshold search | Fixed threshold |
+| Selected threshold | 0.16 | 0.20 |
+| Minimum recall constraint | 0.75 | None |
+| Test recall | 0.766681 | 0.660895 |
+| Test accuracy | 0.596475 | 0.673854 |
+| Test PR-AUC | 0.405448 | 0.405448 |
+
+EXP-07 meets its recorded minimum-recall constraint. EXP-08 does not apply such a constraint, so its recall is an observed metric rather than a constraint failure. See each detailed log for full metrics, configuration, artifact inventory, and limitations.
+
 ## Artifact Availability and Repository Layout
 
 The supplied archive contains the following experiment directories:
@@ -174,7 +195,9 @@ The supplied archive contains the following experiment directories:
 - `EXP_SHAP_LIGHTGBM_33/` — global, local, and regional SHAP outputs and EXP-03 detailed log.
 - `EXP4B_LeakageAware_Regional_SHAP/` — leakage-aware regional SHAP outputs and EXP-04 detailed log.
 - `EXP4C_Bootstrap_CI_RankCorrelation/` — bootstrap confidence-interval and rank-correlation outputs and EXP-05 detailed log.
-- `Grouped_Permutation_Results/` — baseline reconstruction and grouped permutation outputs; EXP-06 detailed log should be stored here.
+- `Grouped_Permutation_Results/` — baseline reconstruction and grouped permutation outputs (EXP-06).
+- `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/` — P1509-excluded model development with OOF-selected threshold (EXP-07).
+- `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/` — P1509-excluded model development with fixed threshold 0.20 (EXP-08).
 
 Two standalone scripts are present at the repository root:
 

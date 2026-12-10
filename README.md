@@ -4,7 +4,7 @@
 
 This repository contains a machine-learning research workflow for individual-level stunting-status classification using the SSGI 2024 dataset. The workflow covers data preparation, leakage-aware preprocessing and feature screening, comparison of five classifiers, out-of-fold (OOF) threshold selection, independent test validation, and model interpretation using SHAP.
 
-The repository also includes standalone Python scripts for reproducing the leakage-aware SHAP analysis and reconstructing the independent-test baseline before running grouped permutation importance.
+The repository also includes standalone Python scripts for reproducing leakage-aware SHAP analysis and reconstructing the independent-test baseline before grouped permutation importance. The notebook additionally records two alternative model-development scenarios that exclude `P1509`: an OOF-selected threshold scenario and a fixed-threshold (`0.20`) scenario.
 
 The interpretation and feature-importance analyses include global and local SHAP explanations, province-level SHAP summaries, leakage-aware regional feature ranking, bootstrap confidence intervals, cross-provincial Spearman rank correlation, and grouped permutation importance.
 
@@ -32,6 +32,8 @@ Stunting is treated as the positive class when calculating classification metric
 7. Examine SHAP feature contributions and feature rankings across provinces.
 8. Estimate within-province bootstrap confidence intervals and compare provincial feature rankings using Spearman rank correlation.
 9. Reconstruct and validate the independent-test baseline, then calculate single-feature and grouped permutation importance.
+10. Evaluate an alternative 44-feature scenario without `P1509` using OOF threshold selection (EXP-07).
+11. Evaluate the same `P1509`-excluded feature scenario at a fixed threshold of `0.20` without threshold optimization (EXP-08).
 
 For detailed procedures, see [METHODOLOGY.md](METHODOLOGY.md). For the experiment sequence and links to the detailed experiment logs, see [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md).
 
@@ -151,6 +153,24 @@ These values are permutation-based performance drops, not causal effects. The pr
 
 See [EXP-06 experiment log](Grouped_Permutation_Results/EXPERIMENT_LOG.md) for the configuration, validation gate, output inventory, and interpretation notes.
 
+## EXP-07 and EXP-08 — Alternative Scenarios Without P1509
+
+Two additional result archives document alternative leakage-aware model-development scenarios in which `P1509` is excluded from the selected predictors. Both configurations record 44 selected features and select XGBoost, but their threshold policies differ.
+
+### EXP-07 — OOF threshold selection
+
+`EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/` records an OOF threshold search from `0.05` to `0.50` in increments of `0.01`, subject to a minimum recall of `0.75`. The saved configuration selects XGBoost at threshold `0.16`. On the independent test set, recall is `0.766681`, accuracy is `0.596475`, and PR-AUC is `0.405448`.
+
+See [EXP-07 experiment log](EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/EXPERIMENT_LOG.md).
+
+### EXP-08 — Fixed threshold 0.20
+
+`EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/` fixes the threshold at `0.20` for model comparison and independent-test evaluation. No threshold optimization or minimum-recall constraint is applied. XGBoost is selected from the OOF comparison. Independent-test recall is `0.660895`, accuracy is `0.673854`, and PR-AUC is `0.405448`.
+
+See [EXP-08 experiment log](EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/EXPERIMENT_LOG.md).
+
+These are alternative scenarios, not sequential stages. Their results should be compared as a threshold-policy sensitivity analysis, while keeping the model, data split, and feature scope explicit.
+
 ## Repository Structure
 
 The following tree reflects the supplied project archive, with `.git` internals omitted:
@@ -165,6 +185,10 @@ A-Multi-Level-SHAP-Analysis/
 ├── Experiment_INASS_New_Scenario.ipynb
 ├── SHAP_LightGBM_33_LeakageAware.py
 ├── reconstruct_baseline_and_grouped_permutation.py
+├── EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/
+│   └── EXPERIMENT_LOG.md
+├── EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/
+│   └── EXPERIMENT_LOG.md
 ├── EXP_LEAKAGE_AWARE_RESULTS/
 │   ├── EXPERIMENT_LOG.md
 │   └── model-development outputs...

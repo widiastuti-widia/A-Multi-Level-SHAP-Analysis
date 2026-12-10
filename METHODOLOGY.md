@@ -2,7 +2,7 @@
 
 This document describes the methodology implemented in `Experiment_INASS_New_Scenario.ipynb` and the experiment artifacts included in the `A-Multi-Level-SHAP-Analysis` repository.
 
-The study focuses on stunting-status classification using machine learning, model evaluation on an independent test set, and model interpretability through global, local, and regional SHAP analysis. Further analyses examine feature-ranking stability, bootstrap confidence intervals, and cross-provincial Spearman rank correlation.
+The study focuses on stunting-status classification using machine learning, model evaluation on an independent test set, and model interpretability through global, local, and regional SHAP analysis. Further analyses examine feature-ranking stability, bootstrap confidence intervals, cross-provincial Spearman rank correlation, and grouped permutation importance. The notebook also contains two alternative leakage-aware model-development scenarios that exclude `P1509`.
 
 > **Scope:** This document distinguishes the stored model configuration, the analysis procedures used in each experiment, and the results that are actually available as artifacts. Results from one experiment should not automatically be assumed to apply to another experiment.
 
@@ -390,13 +390,31 @@ Therefore, EXP4C results should be interpreted as an analysis of 32 SHAP feature
 
 ## 10. Permutation Importance
 
-The notebook also contains code for individual and grouped permutation importance, using changes in metrics such as Average Precision and ROC-AUC to measure performance decreases after feature shuffling.
-
-However, no permutation-importance output folder was found in the latest repository archive inspected. This section is therefore documented as an analysis implemented in the notebook, not as a completed experiment with available and verified results in the repository.
+The notebook and standalone script contain code for individual and grouped permutation importance, using changes in metrics such as Average Precision and ROC-AUC to measure performance decreases after feature shuffling. The completed outputs are documented in `Grouped_Permutation_Results/` and its experiment log.
 
 Grouped feature sets may overlap. Grouped permutation-importance values are not necessarily additive and should not be summed as total contributions.
 
-## 11. Experiment Sequence and Artifact Organization
+## 11. Alternative Model-Development Scenarios Without P1509
+
+Two additional model-development result sets are included. Both exclude `P1509` from the selected predictor list and record 44 selected features. They are separate scenarios and should not be merged into the original 33-feature LightGBM results.
+
+### 11.1 EXP-07 — OOF-selected threshold
+
+The `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/` configuration records five-fold stratified cross-validation, random state `42`, an OOF threshold grid from `0.05` to `0.50` in increments of `0.01`, and a minimum-recall constraint of `0.75`. The selected model is XGBoost and the selected threshold is `0.16`.
+
+Independent-test metrics include accuracy `0.596475`, precision `0.291097`, recall `0.766681`, F1-score `0.421976`, ROC-AUC `0.732770`, PR-AUC `0.405448`, and Brier score `0.137002`. The recorded recall constraint is met.
+
+### 11.2 EXP-08 — Fixed threshold 0.20
+
+The `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/` configuration fixes the threshold at `0.20` and explicitly records no threshold optimization. No minimum-recall constraint is applied. Model selection is based on OOF F1, precision, and ROC-AUC; XGBoost is selected.
+
+Independent-test metrics include accuracy `0.673854`, precision `0.327269`, recall `0.660895`, F1-score `0.437762`, ROC-AUC `0.732770`, PR-AUC `0.405448`, and Brier score `0.137002`.
+
+### 11.3 Comparison and interpretation
+
+EXP-07 and EXP-08 use the same named reconstructed training/test files and the same 44-feature selected list, but the threshold policy differs. EXP-07 prioritizes satisfying the minimum-recall constraint through OOF threshold selection; EXP-08 evaluates a fixed threshold of `0.20` without that constraint. The independent-test recall values are therefore not directly interpreted as constraint outcomes under a common protocol.
+
+## 12. Experiment Sequence and Artifact Organization
 
 The repository experiments are organized into five documentation stages:
 
@@ -407,10 +425,13 @@ The repository experiments are organized into five documentation stages:
 | EXP-03 | Global, Local, and Regional SHAP | `EXP_SHAP_LIGHTGBM_33/` |
 | EXP-04 | Leakage-Aware Regional SHAP | `EXP4B_LeakageAware_Regional_SHAP/` |
 | EXP-05 | Bootstrap CI and Rank Correlation | `EXP4C_Bootstrap_CI_RankCorrelation/` |
+| EXP-06 | Baseline Reconstruction and Grouped Permutation Importance | `Grouped_Permutation_Results/` |
+| EXP-07 | Model Development Without P1509; OOF Threshold Selection | `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509/` |
+| EXP-08 | Model Development Without P1509; Fixed Threshold 0.20 | `EXP_LEAKAGE_AWARE_RESULTS_WithOutP1509_Threshold_0.20/` |
 
 Each stage has separate output files and an experiment log. The root-level `EXPERIMENT_LOG.md` serves as a summary index that directs readers to the detailed log for each stage.
 
-## 12. Reproducibility and Interpretation Notes
+## 13. Reproducibility and Interpretation Notes
 
 1. Use the model, feature list, configuration, training data, and test data from the same experiment run.
 2. The independent test set must only be used for final evaluation, not for feature selection, model selection, or threshold optimization.
@@ -423,11 +444,11 @@ Each stage has separate output files and an experiment log. The root-level `EXPE
 9. Permutation importance is not reported as an available result because its output artifacts were not found in the latest archive.
 10. Full reproducibility requires the raw dataset and reconstructed training/test files from the same version used in the stored model run.
 
-## 13. Limitations
+## 14. Limitations
 
 - The raw dataset is not included in the repository archive.
 - Reported results apply only to the experiment artifacts and configurations specified in this document.
 - The difference in feature scope between EXP4B and EXP4C must be considered when comparing regional results.
 - SHAP and permutation importance interpret model behavior; they do not provide causal evidence.
 - The repository is a machine-learning research project and is not intended to function as a diagnostic system or replace assessment by healthcare professionals.
-- Permutation-importance results are not available as artifacts in the inspected ZIP archive.
+- EXP-07 and EXP-08 are separate P1509-excluded scenarios; their threshold policies and metrics must be reported separately.
